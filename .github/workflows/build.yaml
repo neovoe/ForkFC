@@ -16,7 +16,7 @@ env:
   IS_STABLE: ${{ !contains(github.ref, '-') }}
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
-  FLUTTER_VERSION: '3.50.0'
+  FLUTTER_VERSION: '3.50.1'
   GO_VERSION: '1.27.1'
   NDK_VERSION: r28c
 
@@ -366,7 +366,12 @@ jobs:
           flutter --version
           flutter pub get
 
-      # The core embeds this bundle and ForkFCHttpOverrides.trustCoreRoots loads it for Dart.
+      # See .agents/flutter-upgrade.md before bumping FLUTTER_VERSION.
+      - name: Disable Impeller on Intel macOS
+        if: matrix.platform == 'macos' && matrix.arch == 'amd64'
+        run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
+
+      # The core embeds this bundle and FlClashHttpOverrides.trustCoreRoots loads it for Dart.
       # Pinned by hash, so a new bundle from https://curl.se/docs/caextract.html is a reviewed bump.
       - name: Fetch CA certificates
         shell: bash
@@ -449,32 +454,14 @@ jobs:
 
       - name: Patch release.md
         run: |
-          line=$(jq -r '.artifacts[0].line' dist/manifest.json)
           version=$(jq -r '.artifacts[0].version' dist/manifest.json)
-          sed -e "s|TAG|${{ github.ref_name }}|g" -e "s|LINE|$line|g" -e "s|VERSION|$version|g" \
+          sed -e "s|TAG|${{ github.ref_name }}|g" -e "s|VERSION|$version|g" \
             ./.github/release_template.md >> release.md
 
-      # Dev-line apps released before these names update from the old names; keep until the user says stop.
-      - name: Copy the Windows installers and APKs under their old names
-        if: ${{ env.IS_STABLE == 'true' }}
-        run: |
-          cd ./dist
-          jq -r '.artifacts[]
-            | select(.line == "dev")
-            | select((.os == "windows" and .form == "setup") or .os == "android")
-            | [.name, "ForkFC-\(.version)-" + (
-                if .os == "windows" then "windows-\(.arch)-setup.exe"
-                else "android-" + {arm64: "arm64-v8a", armv7: "armeabi-v7a", amd64: "x86_64"}[.arch] + ".apk"
-                end)]
-            | @tsv' manifest.json |
-            while IFS=$'\t' read -r name legacy; do
-              cp "$name" "$legacy"
-              sha256sum "./$legacy" >> SHA256SUMS
-            done
-
       - name: Release
-        if: ${{ env.IS_STABLE == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           files: ./dist/*
           body_path: './release.md'
+          prerelease: ${{ env.IS_STABLE != 'true' }}
+          make_latest: ${{ env.IS_STABLE == 'true' }}
