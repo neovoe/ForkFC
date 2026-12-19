@@ -16,7 +16,7 @@ typedef ReleaseLookup = ({String reader, String name});
 const _desktopArches = ['amd64', 'arm64'];
 
 List<String> siteAssetNames(String script, String version) {
-  const naming = r'`ForkFC-${release.version}-${id}`';
+  const naming = r'`FlClash-${release.version}-${id}`';
   if (!script.contains(naming)) {
     throw const PackageError(
       '$siteScript no longer builds names as $naming; '
@@ -36,7 +36,7 @@ List<String> siteAssetNames(String script, String version) {
   return [
     for (final id in ids)
       for (final expanded in _expandArch(id, r'${goArch(arch)}'))
-        'ForkFC-$version-$expanded',
+        'FlClash-$version-$expanded',
   ];
 }
 
@@ -73,7 +73,8 @@ List<String> homebrewAssetNames(String cask, String version) {
 
 List<String> updaterAssetNames(String version) {
   final assets = {
-    for (final abi in Abi.values) ?selfUpdateAssetFor(abi, replaceable: true),
+    for (final abi in [Abi.windowsX64, Abi.macosX64, Abi.macosArm64])
+      ?selfUpdateAssetFor(abi, replaceable: true),
   };
   return [
     for (final asset in assets)
@@ -91,15 +92,11 @@ List<ReleaseLookup> releaseLookups(String root, String version) {
   String read(String relative) =>
       File(p.join(root, relative)).readAsStringSync();
   return [
-    for (final name in siteAssetNames(read(siteScript), version))
-      (reader: siteScript, name: name),
     for (final name in releaseNotesAssetNames(
       read(releaseNotesTemplate),
       version,
     ))
       (reader: releaseNotesTemplate, name: name),
-    for (final name in homebrewAssetNames(read(homebrewCaskTemplate), version))
-      (reader: homebrewCaskTemplate, name: name),
     for (final name in [
       ...updaterAssetNames(version),
       releaseChecksumsName(version),

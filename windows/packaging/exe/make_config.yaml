@@ -2,7 +2,7 @@ script_template: inno_setup.iss
 app_id: 728B3532-C74B-4870-9068-BE70FE12A3E6
 app_name: ForkFC
 publisher: chen08209
-publisher_url: https://github.com/chen08209/ForkFC
+publisher_url: https://github.com/neovoe/ForkFC
 display_name: ForkFC
 executable_name: ForkFC.exe
 setup_icon_file: windows\runner\resources\app_icon.ico

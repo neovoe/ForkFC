@@ -1,6 +1,6 @@
 ---
 name: ui-work
-description: Use when changing ForkFC Flutter UI, widgets, screens, color and surface styling, icons or glyphs, shapes and corner radii, navigation surfaces, async feedback, or user-facing interactions.
+description: Use when changing FlClash Flutter UI, widgets, screens, color and surface styling, icons or glyphs, shapes and corner radii, navigation surfaces, async feedback, or user-facing interactions.
 ---
 
 # UI Work
@@ -23,7 +23,7 @@ dialogs, and interaction behavior.
 - `.agents/rules.md` is binding here: the lint set (`child:` last, `const`, final locals), the superellipse corner API,
   and the widget-test facts under Testing Rules (`pumpAndSettle` never returns on `EditorView`, `dispose()` must not
   await, auto-dispose providers need a container-level hold, platform decisions are passed in as parameters).
-- A component that knows nothing of ForkFC goes in the `prism_ui` package, the submodule `plugins/prism_ui`; what ForkFC adds to it without reading app
+- A component that knows nothing of FlClash goes in the `prism_ui` package, the submodule `plugins/prism_ui`; what FlClash adds to it without reading app
   state (its glyphs, fonts, page illustrations) goes in `lib/ui/`; one built for an app feature goes in
   `lib/widgets/`. The UI Layer section of `.agents/architecture.md` draws the boundary and says how a `prism_ui`
   component gets app state.
@@ -73,8 +73,9 @@ dialogs, and interaction behavior.
 - User-facing text goes through ARB; use `localization` when text changes are non-trivial.
 - An asynchronous control keeps four things apart: authoritative provider/domain state; display-only state such as a
   minimum progress duration; tap policy while work or a display hold is active; and failure/disposal cleanup, in
-  `finally` for animations and timers. `LiveStatusButton` and the proxies delay test action are the reference implementations,
-  described under User-Facing Core And Delay Feedback in `.agents/architecture.md`.
+  `finally` or dispose for animations and timers. `HeldCoreStatus` (`lib/providers/state/system.dart`) and the proxies
+  delay test action are the reference implementations, described under User-Facing Core And Delay Feedback in
+  `.agents/architecture.md`.
 
 ## Corner Radii
 
@@ -132,8 +133,7 @@ chip-sized `sm` and the near-pill `md` on a 40 tall row. Reach for this only onc
 ## Verification
 
 - A behavior change gets a focused widget test covering rendering states, taps, scrolling, and empty/error states,
-  including the exception path of any async action. Run `flutter analyze` and `flutter test test/widgets/` plus the
-  tests of the touched view.
+  including the exception path of any async action. The `test-scope` skill says which tests and checks to run.
 - The scans in `test/lint/` fail on the common UI mistakes and run as part of `flutter test`: an `IconButton`
   whose icon is an icon needs a `tooltip`; a field that constructs its own controller, notifier, or focus node is released in
   the same file; a public declaration nothing references is dead. `.agents/rules.md` explains each rule and its
