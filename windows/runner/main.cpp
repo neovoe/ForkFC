@@ -5,7 +5,7 @@
 #include <algorithm>
 
 #include "flutter_window.h"
-#include "rust_api.h"
+#include "native.h"
 #include "utils.h"
 
 // The installer and the uninstaller run this after killing the app, whose exit
@@ -14,26 +14,26 @@ constexpr char kClearStaleProxyArgument[] = "--clear-stale-proxy";
 
 bool ClearStaleProxy() {
   const auto clear_stale_proxy =
-      RustApiFunction<bool (*)()>("forkfc_clear_stale_proxy");
+      NativeFunction<bool (*)()>("forkfc_clear_stale_proxy");
   return clear_stale_proxy != nullptr && clear_stale_proxy();
 }
 
 HWND FindRunningWindow() {
   const auto find_running_window =
-      RustApiFunction<HWND (*)()>("forkfc_find_running_window");
+      NativeFunction<HWND (*)()>("forkfc_find_running_window");
   return find_running_window == nullptr ? nullptr : find_running_window();
 }
 
 void ForwardLinks(HWND window) {
   if (const auto forward_links =
-          RustApiFunction<void (*)(HWND)>("forkfc_forward_links")) {
+          NativeFunction<void (*)(HWND)>("forkfc_forward_links")) {
     forward_links(window);
   }
 }
 
 void ActivateWindow(HWND window) {
   if (const auto activate_window =
-          RustApiFunction<void (*)(HWND)>("forkfc_activate_window")) {
+          NativeFunction<void (*)(HWND)>("forkfc_activate_window")) {
     activate_window(window);
   }
 }

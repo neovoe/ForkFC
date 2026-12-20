@@ -55,7 +55,7 @@ class AppDelegate: FlutterAppDelegate {
     }
 }
 
-// rust_api's window module observes these; the names are fixed there.
+// `native`'s window module observes these; the names are fixed there.
 extension Notification.Name {
     static let flClashApplicationShouldTerminate = Notification.Name("ForkFCApplicationShouldTerminate")
     static let flClashApplicationReopen = Notification.Name("ForkFCApplicationReopen")
